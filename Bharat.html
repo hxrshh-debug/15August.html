@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Independence Day Tribute | Swatantrata Diwas 🇮🇳</title>
+  
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --saffron: #FF9933;
+      --white: #FFFFFF;
+      --green: #138808;
+      --navy: #000080;
+      --dark-bg: #07090e;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --gold: #FFD700;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--dark-bg);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Background Glow */
+    .ambient-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      background: 
+        radial-gradient(circle at 10% 20%, rgba(255, 153, 51, 0.15), transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(19, 136, 8, 0.15), transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(0, 0, 128, 0.08), transparent 60%);
+    }
+
+    /* App Frame (Mobile-optimized container) */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      padding: 24px 18px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Top Audio Toggle */
+    .audio-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 100;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Screen Management */
+    .screen {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 28px 20px;
+      width: 100%;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Typography */
+    .cinzel {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 1px;
+    }
+
+    h1, h2 {
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff 40%, #e0e0e0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.subtitle {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    /* Action Buttons */
+    .btn-action {
+      background: linear-gradient(135deg, var(--saffron) 0%, #ff7700 100%);
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 28px;
+      cursor: pointer;
+      width: 100%;
+      max-width: 320px;
+      box-shadow: 0 6px 20px rgba(255, 153, 51, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-action:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      box-shadow: none;
+    }
+
+    /* ================================================= */
+    /* SCREEN 2: WAVING FLAG */
+    /* ================================================= */
+    .flag-interactive-area {
+      cursor: pointer;
+      margin: 20px 0 28px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .flag-container {
+      width: 220px;
+      height: 140px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      animation: wave 3.5s ease-in-out infinite alternate;
+      transform-origin: left center;
+    }
+
+    .flag-stripe {
+      flex: 1;
+      width: 100%;
+    }
+
+    .stripe-saffron { background-color: var(--saffron); }
+    .stripe-white {
+      background-color: var(--white);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stripe-green { background-color: var(--green); }
+
+    .ashoka-chakra {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--navy);
+      border-radius: 50%;
+      position: relative;
+      animation: spin 10s linear infinite;
+    }
+
+    .chakra-spoke {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 1.5px;
+      background-color: var(--navy);
+      transform-origin: center;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes wave {
+      0% { transform: rotate(0deg) skewY(0deg); }
+      50% { transform: rotate(2deg) skewY(2deg) scaleY(1.02); }
+      100% { transform: rotate(-2deg) skewY(-2deg) scaleY(0.98); }
+    }
+
+    /* ================================================= */
+    /* SCREEN 3: WALL OF LEGENDS */
+    /* ================================================= */
+    .legends-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    .legend-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .legend-img-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.35);
+      overflow: hidden;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .legend-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .legend-unnamed-icon {
+      font-size: 1.8rem;
+    }
+
+    .legend-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .legend-tag {
+      font-size: 0.65rem;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+
+    .quote-box {
+      border-top: 1px solid var(--glass-border);
+      padding-top: 16px;
+      margin-top: 6px;
+      margin-bottom: 20px;
+    }
+
+    .emotional-quote {
+      font-size: 0.85rem;
+      font-style: italic;
+      color: #f1f1f1;
+      line-height: 1.6;
+    }
+
+    /* ================================================= */
+    /* SCREEN 4: 3 PILLARS */
+    /* ================================================= */
+    .pillars-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 24px;
+    }
+
+    .pillar-card {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      border-left: 5px solid transparent;
+      transition: transform 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .pillar-card:active {
+      transform: scale(0.98);
+    }
+
+    .pillar-card.saffron {
+      border-left-color: var(--saffron);
+      box-shadow: inset 0 0 20px rgba(255, 153, 51, 0.05);
+    }
+
+    .pillar-card.white {
+      border-left-color: var(--white);
+      box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.05);
+    }
+
+    .pillar-card.green {
+      border-left-color: var(--green);
+      box-shadow: inset 0 0 20px rgba(19, 136, 8, 0.05);
+    }
+
+    .pillar-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pillar-desc {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.4;
+    }
+
+    /* ================================================= */
+    /* SCREEN 5: SALUTE GENERATOR */
+    /* ================================================= */
+    .input-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--glass-border);
+      border-radius: 50px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus {
+      border-color: var(--saffron);
+    }
+
+    .salute-badge-card {
+      display: none;
+      background: linear-gradient(135deg, rgba(255, 153, 51, 0.12), rgba(19, 136, 8, 0.12));
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 24px 18px;
+      margin-bottom: 24px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(255, 215, 0, 0.15);
+      animation: fadeIn 0.4s ease;
+    }
+
+    .badge-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+      text-transform: capitalize;
+    }
+
+    .badge-text {
+      font-size: 0.9rem;
+      color: #fff;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <!-- Background Audio (Direct Pixabay MP3) -->
+  <audio id="bg-audio" loop preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3" type="audio/mp3">
+  </audio>
+
+  <!-- Audio Toggle -->
+  <button class="audio-btn" id="audio-toggle" title="Toggle Flute Music">🔇</button>
+
+  <div class="app-container">
+
+    <!-- ============================================== -->
+    <!-- SCREEN 1: INTRO & HOOK -->
+    <!-- ============================================== -->
+    <div class="screen active" id="screen-1">
+      <div class="glass-card">
+        <div style="font-size: 2.8rem; margin-bottom: 12px;">🇮🇳</div>
+        <h1 class="cinzel" style="font-size: 1.6rem;">Swatantrata Diwas</h1>
+        <p class="subtitle">
+          This 15th August, a heartfelt tribute to our beloved Nation & its Real Legends...
+        </p>
+        <button class="btn-action" onclick="goToScreen(2)">
+          Unfurl The Pride 🇮🇳
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SCREEN 2: INTERACTIVE TIRANGA -->
+    <!-- ============================================== -->
+    <div class="screen" id="screen-2">
+      <div class="glass-card">
+        <h2 class="cinzel" style="font-size: 1.4rem;">The Waving Glory</h2>
+        <p class="subtitle" style="margin-bottom: 10px;">
+          Tap the flag to release the tricolor spirit 🕊️
+        </p>
+
+        <div class="flag-interactive-area" onclick="triggerTricolorConfetti()">
+          <div class="flag-container">
+            <div class="flag-stripe stripe-saffron"></div>
+            <div class="flag-stripe stripe-white">
+              <div class="ashoka-chakra" id="chakra">
+                <!-- 12 dual spokes for 24-spoke representation -->
+                <div class="chakra-spoke" style="transform: rotate(0deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(15deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(30deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(45deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(60deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(75deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(90deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(105deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(120deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(135deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(150deg);"></div>
+                <div class="chakra-spoke" style="transform: rotate(165deg);"></div>
+              </div>
+            </div>
+            <div class="flag-stripe stripe-green"></div>
+          </div>
+          <span style="font-size: 0.75rem; color: var(--gold); margin-top: 10px;">✨ Tap Flag for Celebration ✨</span>
+        </div>
+
+        <button class="btn-action" onclick="goToScreen(3)">
+          Remember Their Sacrifice 🕊️
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SCREEN 3: WALL OF LEGENDS -->
+    <!-- ============================================== -->
+    <div class="screen" id="screen-3">
+      <div class="glass-card">
+        <h2 class="cinzel" style="font-size: 1.35rem;">Wall of Legends</h2>
+        <p class="subtitle" style="margin-bottom: 16px;">The souls who etched freedom into our destiny</p>
+
+        <div class="legends-grid">
+          <!-- Bhagat Singh -->
+          <div class="legend-item">
+            <div class="legend-img-wrap">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/5/54/Bhagat_Singh_1929.jpg" alt="Bhagat Singh" loading="lazy" />
+            </div>
+            <div class="legend-name">Bhagat Singh</div>
+            <div class="legend-tag">Inquilab</div>
+          </div>
+
+          <!-- Netaji -->
+          <div class="legend-item">
+            <div class="legend-img-wrap">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Subhas_Chandra_Bose_NRB.jpg" alt="Subhas Chandra Bose" loading="lazy" />
+            </div>
+            <div class="legend-name">Netaji Bose</div>
+            <div class="legend-tag">Jai Hind</div>
+          </div>
+
+          <!-- Sardar Patel -->
+          <div class="legend-item">
+            <div class="legend-img-wrap">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Sardar_patel_%28cropped%29.jpg" alt="Sardar Patel" loading="lazy" />
+            </div>
+            <div class="legend-name">Sardar Patel</div>
+            <div class="legend-tag">Iron Man</div>
+          </div>
+
+          <!-- Azad -->
+          <div class="legend-item">
+            <div class="legend-img-wrap">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/e/e4/Chandra_Shekhar_Azad.jpg" alt="Chandrashekhar Azad" loading="lazy" />
+            </div>
+            <div class="legend-name">C. S. Azad</div>
+            <div class="legend-tag">Swatantra</div>
+          </div>
+
+          <!-- Rani Lakshmibai -->
+          <div class="legend-item">
+            <div class="legend-img-wrap">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/d/dd/Rani_Lakshmibai_portrait.jpg" alt="Rani Lakshmibai" loading="lazy" />
+            </div>
+            <div class="legend-name">Lakshmibai</div>
+            <div class="legend-tag">Jhansi Ki Rani</div>
+          </div>
+
+          <!-- Unnamed Heroes -->
+          <div class="legend-item">
+            <div class="legend-img-wrap" style="background: rgba(255, 215, 0, 0.1);">
+              <span class="legend-unnamed-icon">🇮🇳</span>
+            </div>
+            <div class="legend-name">Unnamed</div>
+            <div class="legend-tag">Countless</div>
+          </div>
+        </div>
+
+        <div class="quote-box">
+          <p class="emotional-quote">
+            "Hazaron ne apni jaan di, tab jaakar yeh din aaya hai...<br/>
+            Bahoton ka khoon is mitti mein baha hai, tab yeh desh azaad muskuraya hai."
+          </p>
+        </div>
+
+        <button class="btn-action" onclick="goToScreen(4)">
+          Proud To Be An Indian 🇮🇳
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SCREEN 4: THE 3 PILLARS -->
+    <!-- ============================================== -->
+    <div class="screen" id="screen-4">
+      <div class="glass-card">
+        <h2 class="cinzel" style="font-size: 1.35rem;">Pillars of Tiranga</h2>
+        <p class="subtitle" style="margin-bottom: 16px;">The eternal values guiding our nation</p>
+
+        <div class="pillars-stack">
+          <div class="pillar-card saffron" onclick="singleBurst(0.2, '#FF9933')">
+            <div class="pillar-title" style="color: var(--saffron);">🧡 Saffron (Kesari)</div>
+            <div class="pillar-desc">Strength, valor, and the unwavering courage of our brave defenders.</div>
+          </div>
+
+          <div class="pillar-card white" onclick="singleBurst(0.5, '#FFFFFF')">
+            <div class="pillar-title" style="color: #fff;">🤍 White (Shweta)</div>
+            <div class="pillar-desc">Peace, truth, and constant righteousness guided by the 24-Spoke Dharma Chakra.</div>
+          </div>
+
+          <div class="pillar-card green" onclick="singleBurst(0.8, '#138808')">
+            <div class="pillar-title" style="color: #4cd964;">💚 Green (Harita)</div>
+            <div class="pillar-desc">Fertility, agriculture, prosperity, and the digital future of dynamic India.</div>
+          </div>
+        </div>
+
+        <button class="btn-action" onclick="goToScreen(5)">
+          Generate Your Salute Card 🫡
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SCREEN 5: CELEBRATION & SALUTE CARD -->
+    <!-- ============================================== -->
+    <div class="screen" id="screen-5">
+      <div class="glass-card">
+        <h2 class="cinzel" style="font-size: 1.4rem;">Happy Independence Day!</h2>
+        <p class="subtitle" style="margin-bottom: 18px;">Personalize and screenshot your official tribute badge</p>
+
+        <div class="input-wrap" id="form-container">
+          <input type="text" id="user-name" class="input-field" placeholder="Enter your full name..." maxlength="30" />
+          <button class="btn-action" onclick="generateSaluteBadge()">
+            Get My Salute Badge 🎖️
+          </button>
+        </div>
+
+        <!-- Generated Badge Frame -->
+        <div class="salute-badge-card" id="salute-badge">
+          <div style="font-size: 1.8rem; margin-bottom: 4px;">🇮🇳</div>
+          <div class="badge-name" id="badge-display-name">Citizen of India</div>
+          <div class="badge-text">
+            proudly salutes the fearless heroes and the unbreakable spirit of Independent India!
+          </div>
+          <div style="margin-top: 12px; font-size: 0.75rem; color: var(--gold); letter-spacing: 2px;">
+            15TH AUGUST • JAI HIND
+          </div>
+        </div>
+
+        <button class="btn-action btn-secondary" onclick="resetJourney()">
+          Replay Journey 🔄
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const audio = document.getElementById('bg-audio');
+    const audioToggle = document.getElementById('audio-toggle');
+    let isAudioPlaying = false;
+
+    // Audio Controller
+    function toggleAudio() {
+      if (isAudioPlaying) {
+        audio.pause();
+        audioToggle.textContent = '🔇';
+        isAudioPlaying = false;
+      } else {
+        audio.play().then(() => {
+          audioToggle.textContent = '🔊';
+          isAudioPlaying = true;
+        }).catch(err => {
+          console.log("Audio play blocked by browser autoplay policy:", err);
+        });
+      }
+    }
+
+    audioToggle.addEventListener('click', toggleAudio);
+
+    // Screen Transition Handler
+    function goToScreen(screenNumber) {
+      // Auto-start music smoothly on first interaction
+      if (!isAudioPlaying && screenNumber === 2) {
+        audio.play().then(() => {
+          audioToggle.textContent = '🔊';
+          isAudioPlaying = true;
+        }).catch(() => {});
+      }
+
+      document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+      const targetScreen = document.getElementById('screen-' + screenNumber);
+      if (targetScreen) {
+        targetScreen.classList.add('active');
+      }
+
+      if (screenNumber === 2) {
+        triggerTricolorConfetti();
+      }
+    }
+
+    // Tricolor Confetti Bursts
+    function triggerTricolorConfetti() {
+      if (typeof confetti !== 'function') return;
+
+      const colors = ['#FF9933', '#FFFFFF', '#138808'];
+
+      // Left blast
+      confetti({
+        particleCount: 40,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0 },
+        colors: colors
+      });
+
+      // Right blast
+      confetti({
+        particleCount: 40,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1 },
+        colors: colors
+      });
+    }
+
+    function singleBurst(xPos, color) {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: 30,
+        spread: 45,
+        origin: { x: xPos, y: 0.6 },
+        colors: [color, '#FFFFFF']
+      });
+    }
+
+    // Badge Generation
+    function generateSaluteBadge() {
+      const nameInput = document.getElementById('user-name');
+      const name = nameInput.value.trim();
+
+      if (!name) {
+        alert('Bhai, please enter your name first!');
+        return;
+      }
+
+      document.getElementById('badge-display-name').textContent = name;
+      document.getElementById('salute-badge').style.display = 'block';
+      document.getElementById('form-container').style.display = 'none';
+
+      // Grand celebration burst
+      triggerTricolorConfetti();
+      setTimeout(triggerTricolorConfetti, 400);
+    }
+
+    // Reset Flow
+    function resetJourney() {
+      document.getElementById('user-name').value = '';
+      document.getElementById('salute-badge').style.display = 'none';
+      document.getElementById('form-container').style.display = 'flex';
+      goToScreen(1);
+    }
+  </script>
+</body>
+</html>
